@@ -1,8 +1,8 @@
 <p align="left">
-<a href="https://github.com/ndeadly/MissionControl/blob/master/LICENSE"><img alt="GitHub" src="https://img.shields.io/github/license/ndeadly/MissionControl"></a>
-<a href="https://github.com/ndeadly/MissionControl/releases/latest"><img alt="GitHub release (latest by date)" src="https://img.shields.io/github/v/release/ndeadly/MissionControl"></a>
-<a href="https://github.com/ndeadly/MissionControl/releases"><img alt="GitHub All Releases" src="https://img.shields.io/github/downloads/ndeadly/MissionControl/total"></a>
-<a href="https://github.com/ndeadly/MissionControl/releases/latest"><img alt="GitHub Releases" src="https://img.shields.io/github/downloads/ndeadly/MissionControl/latest/total"></a>
+<a href="https://github.com/Dimasick-git/Mission-Control/blob/main/LICENSE"><img alt="GitHub" src="https://img.shields.io/github/license/Dimasick-git/Mission-Control"></a>
+<a href="https://github.com/Dimasick-git/Mission-Control/releases/latest"><img alt="GitHub release (latest by date)" src="https://img.shields.io/github/v/release/Dimasick-git/Mission-Control"></a>
+<a href="https://github.com/Dimasick-git/Mission-Control/releases"><img alt="GitHub All Releases" src="https://img.shields.io/github/downloads/Dimasick-git/Mission-Control/total"></a>
+<a href="https://github.com/Dimasick-git/Mission-Control/releases/latest"><img alt="GitHub Releases" src="https://img.shields.io/github/downloads/Dimasick-git/Mission-Control/latest/total"></a>
 <a href="https://discord.gg/gegfNZ5Ucz"><img alt="Discord Server" src="https://discordapp.com/api/guilds/905069757361971303/widget.png?style=shield"/></a>
 <a href="https://ko-fi.com/J3J01BZZ6"><img alt="Support me on Ko-fi" src="https://img.shields.io/badge/Support%20me%20on%20Ko--fi-72A5F2?logo=ko-fi&logoColor=FF6433"/></a>
 <br>
@@ -32,15 +32,13 @@ Switch. При необходимости переподключите Joy-Con, 
 Версия задаётся явно в `Makefile`, независимо от старых тегов репозитория.
 
 
-Use controllers from other consoles natively on your Nintendo Switch via Bluetooth. No dongles or other external hardware neccessary.
+Mission Control is an Atmosphère sysmodule that lets supported third-party Bluetooth controllers pair with and operate as Switch Pro Controllers through the system menus. No external adapter is required.
 
 ### Features
 
-* Supports all Switch firmware versions.
 * Connect up to 8 non-switch Bluetooth controllers simultaneously without any additional hardware.
 * Make use of native HOS menus for controller pairing, button remapping (firmware 10.0.0+) etc.
 * Support for rumble and motion controls (compatible controllers only)
-* Low input lag.
 * File-based virtual controller memory allowing for data such as analog stick calibration to be stored and retrieved.
 * Unlocks such as button remapping and stick calibration for third-party Licensed Pro Controllers.
 * Enables use of [JoyConDroid](https://github.com/TeamJCD/JoyConDroid) without root access.
@@ -49,7 +47,7 @@ Use controllers from other consoles natively on your Nintendo Switch via Bluetoo
 
 ### Supported Controllers
 
- Currently, the following controllers are supported. If you have a third-party variant of one of the below, or a Bluetooth controller that isn't listed, consider submitting a controller request [issue](https://github.com/ndeadly/MissionControl/issues/new/choose).
+ Currently, the following controllers are supported. If you have a third-party variant of one of the below, or a Bluetooth controller that isn't listed, consider submitting a controller request [issue](https://github.com/Dimasick-git/Mission-Control/issues/new/choose).
 
 * __Nintendo Wii Remote + extensions (Nunchuck, Classic Controller, Classic Controller Pro, SNES Mini, TaTaCon (Taiko drum), MotionPlus)__
 * __Nintendo Wii Balance Board (experimental)__
@@ -108,7 +106,7 @@ Use controllers from other consoles natively on your Nintendo Switch via Bluetoo
 
 ### Installation
 
-Download the [latest release](https://github.com/ndeadly/MissionControl/releases) .zip and extract to the root of your SD card, allowing the folders to merge and overwriting any existing files. Reboot your console to activate the module and you're done!
+Download the [latest release](https://github.com/Dimasick-git/Mission-Control/releases/latest) .zip and extract to the root of your SD card, allowing the folders to merge and overwriting any existing files. Reboot your console to activate the module and you're done!
 
 ***IMPORTANT:
 Atmosphère >= 1.12.0 is required to run the latest release of Mission Control on firmware 23.0.0+. Using an older Atmosphère version will cause Mission Control to crash or freeze the system on boot.***
@@ -155,81 +153,46 @@ Controllers that successfully pair but haven't been officially supported yet wil
 
 ### Module configuration
 
-A template for the config .ini file will be installed to `/config/MissionControl/missioncontrol.ini.template`. To modify the default module settings, copy the template to `/config/MissionControl/missioncontrol.ini` and uncomment (remove the leading `;`) and modify any settings you want to change. The file is only parsed on startup, so any changes you make will require a reboot to take effect. Settings entries that can't be parsed/validated correctly are ignored. Currently there is only a small set of configuration settings, but this will be expanded upon in future releases.
+A template for the config .ini file will be installed to `/config/MissionControl/missioncontrol.ini.template`. To modify the default module settings, copy the template to `/config/MissionControl/missioncontrol.ini` and uncomment (remove the leading `;`) and modify any settings you want to change. The file is only parsed on startup, so any changes you make will require a reboot to take effect. Settings entries that cannot be parsed or validated are ignored. Available settings are listed below.
 
 - `[general]`
-These are general settings for mission control features.
+General Mission Control settings.
     - `enable_rumble` Enable/disable rumble support for unofficial controllers.
     - `enable_motion` Enable/disable motion controls support.
 
 - `[bluetooth]`
-These settings can be used to spoof your switch bluetooth to appear as another device. This may be useful (in conjunction with a link key) if you want to use your controller across multiple devices without having to re-pair every time you switch. Note that changing these settings will invalidate your console information stored in any previously paired controllers and will require re-pairing.
+These settings can make the Switch Bluetooth adapter appear as another device. This may be useful (in conjunction with a link key) if you want to use your controller across multiple devices without having to re-pair every time you switch. Note that changing these settings will invalidate your console information stored in any previously paired controllers and will require re-pairing.
     - `host_name` Override the bluetooth host adapter name.
     - `host_address` Override the bluetooth host adapter address.
 
 - `[misc]`
-These are miscellaneous controller-specific settings etc.
+Miscellaneous controller-specific settings.
     - `analog_trigger_activation_threshold` Set the threshold for which ZL/ZR are considered pressed for controllers with analog triggers. Valid range [0-100] percent.
-    - `dualshock3_led_mode` Set Dualshock 3 player LED behaviour. Valid modes [0-1] where 0=Switch pattern, 1=PS3 pattern, 2=Hybrid (Switch pattern reversed to line up with numeric labels on the controller)
+    - `dualshock3_enable_usb_pairing` Enable or disable DualShock 3 pairing over USB. Disable this if it conflicts with wired use through sys-con.
+    - `dualshock3_led_mode` Set DualShock 3 player LED behaviour. Valid modes [0-2]: 0=Switch pattern, 1=PS3 pattern, 2=Hybrid (Switch pattern reversed to line up with numeric labels on the controller)
     - `dualshock4_polling_rate` Set polling rate for Sony Dualshock 4 controllers. Valid range [0-16] where 0=max, 16=min. Refer [here](https://github.com/ndeadly/MissionControl/blob/4a0326308d1ff39353b045f5efb1a99c4a504c28/mc_mitm/source/controllers/dualshock4_controller.hpp#L21) for corresponding frequency values.
     - `dualshock4_lightbar_brightness` Set LED lightbar brightness for Sony Dualshock 4 controllers. Valid range [0-9] where 0=off, 1=min, 2-9=12.5-100% in 12.5% increments.
     - `dualsense_lightbar_brightness` Set LED lightbar brightness for Sony Dualsense controllers. Valid range [0-9] where 0=off, 1=min, 2-9=12.5-100% in 12.5% increments.
     - `dualsense_enable_player_leds` Enable/disable the white player indicator LEDs below the Dualsense touchpad.
-    - `dualsense_vibration_intensity` Set Dualsense vibration intensity, 12.5% per increment. Valid range [1-8] where 1=12.5%, 8=100%.
+    - `dualsense_vibration_intensity` Set DualSense vibration intensity, 12.5% per increment. Valid range [1-8] where 1=12.5%, 8=100%.
+    - `dualsense_adaptive_trigger_travel` Limit DualSense analog-trigger travel as a percentage of maximum. Valid range [0-100]; 0 disables the feature.
 
 ### Removal
 
-To functionally uninstall Mission Control and its components, all that needs to be done is to delete the following directories from your SD card and reboot your console.
+To uninstall Mission Control, delete the following paths from the SD card and reboot the console.
 
 * `/atmosphere/contents/010000000000bd00`
 * `/atmosphere/exefs_patches/bluetooth_patches`
 * `/atmosphere/exefs_patches/btm_patches`
 * `/atmosphere/exefs_patches/hid_patches`
 
-If you wish to completely remove all traces of the software ever having been installed (telemetry excepted), you may also want to follow these additional steps
-
-* Remove the following directory from your SD card
-    * `/config/MissionControl`
-
-* Wipe the Bluetooth pairing database via `System Settings->Controllers and Sensors->Disconnect Controllers`
-
-### Planned/In-progress Features
-Below is a list of features I am currently working on or would like to look into in the future, roughly in descending order of priority. Requests are welcome if you have an idea you think would make a useful feature.
-
-* ~~Rumble support~~
-* ~~Motion controls support~~
-* Bluetooth LE support
-* USB wired controllers
-* UART MITM to allow button combos and other future features to apply to joycons in handheld mode
-* Per-controller configurations
-    * Rumble on/off
-    * Motion controls on/off
-    * Identify as Pro Controller or Joycon
-    * Set controller body/button colours
-    * Invert analog stick axes
-    * Analog stick deadzones
-* Companion application
-    * Pairing database management
-        * View paired controller information
-        * Clear database
-        * Export database to file
-        * Import existing database from file
-    * Controller management/diagnostics
-        * Manage controller configurations
-        * View raw HID report data
-        * Test buttons/analog sticks
-        * Dump SPI flash (official controllers only)
-    * Controller discovery/pairing reimplementation
-* Tesla overlay
-* Keyboard and mouse support
-* Gamecube mode (analog trigger support)
-* Title-specific button bindings
+To also remove stored settings and controller data, delete `/config/MissionControl`. Clear the Bluetooth pairing database under `System Settings->Controllers and Sensors->Disconnect Controllers` if you want to remove paired controllers as well.
 
 ### Known Issues and Limitations
 
 * Non-Switch controllers cannot be used to wake the system from sleep.
 * Controllers using the Bluetooth LE (BLE) standard are currently not supported and will not connect to the system.
-* Some controllers can take some time to be detected and subsequently pair with the console. Be patient and re-enter the sync mode of the controller several times if neccessary. Once synced, controllers should connect and work as usual.
+* Some controllers can take some time to be detected and subsequently pair with the console. Re-enter the controller sync mode and try again if pairing does not succeed. Once synced, controllers should connect and work as usual.
 * Xbox One controllers cannot be switched off via software and will attempt to reconnect to the console after being disconnected. This is a limitation of the controller's bluetooth firmware. To switch the controller off, the guide button must be held in for several seconds.
 * Reported controller battery levels may not be correct. I'm relying entirely on reverse engineering notes found on the internet for these. In many cases I don't own the controller and there is simply no information available, so these controllers will always show full battery. Any help in improving this is most welcome.
 * Several users have reported knockoff WiiU and Dualshock4 controllers that cannot be detected by the console during Bluetooth discovery. Unfortunately I think they're using an incompatible Bluetooth chipset.
@@ -240,7 +203,7 @@ Below is a list of features I am currently working on or would like to look into
 ### Frequently Asked Questions
 
 ***Does this run on \<insert CFW here\>?***
-No. Mission Control will only run under Atmosphère. This is not some attempt to lock out users of other CFW, Atmosphere is simply the only one providing the extensions neccessary to MITM Bluetooth communications that make this sysmodule possible.
+No. Mission Control requires Atmosphère, whose extensions allow it to intercept Bluetooth communications.
 
 ***Will using this get me banned from online?***
 Currently there haven't been any confirmed cases of bans as a result of running Mission Control. That said, running any unofficial software under CFW will always carry a non-zero risk of ban, and Nintendo could change their ban criteria at any point. While Mission Control should be relatively safe, as it simply emulates a Pro Controller being connected, it would certainly be possible to detect that you had connected unofficial controllers to the console if Nintendo were interested in doing so. Use at your own discretion.
@@ -253,8 +216,8 @@ Yes, the two can be run simultaneously without issue.
 
 ***My console is crashing on boot because of this sysmodule. What can I do?***
 If you're seeing crashes on boot with Mission Control's title ID (`010000000000bd00`), it is likely either you have updated recently to a new Atmosphere release and an update to Mission Control is required, or you are running an old version of Atmosphere which is not compatible with the latest version of Mission Control.
-Crashes in `sm` (title ID `0100000000000004`) can indicate version incompatibilities between your current Atmosphere and one or more of your homebrew sysmodules. This may be caused by Mission Control, or it could be another custom sysmodule that uses libstratosphere, even if it looks as though Mission Control is to blame (`ldn_mitm` and `emuiibo` are common offenders). If you've just updated Atmosphere you should always check if there have also been updates released for the sysmodules you use.
-qlaunch errors (title ID `0100000000001000`) can be a sign that you have too many custom sysmodules running and are depleting the limited system resources available to them. Check your `/atmosphere/contents` folder and verify you actually need everything in there. If you don't know what you're doing, it may be easier to just delete this folder entirely, reinstall atmosphere, and then explicitly reinstall only the sysmodules you need.
+Crashes in `sm` (title ID `0100000000000004`) can indicate a version incompatibility between Atmosphère and one or more installed sysmodules. Check for updates to all sysmodules after updating Atmosphère; another libstratosphere-based module may be responsible.
+qlaunch errors (title ID `0100000000001000`) can indicate that installed sysmodules are exhausting system resources. Review `/atmosphere/contents` and remove only modules you do not use.
 
 ***I installed Mission Control but it doesn't do anything. Help!***
 Mission Control is primarily a background process. There are no visual changes to your system to indicate it's installed other than your controller successfully connecting through Nintendo's official menus. If you've followed the Usage and Pairing instructions above and you can't make it work, here's a basic troubleshooting checklist.
@@ -278,7 +241,7 @@ Yes. Since Mission Control emulates official Pro Controllers, you can remap them
 
 ***My console shows a "Paired" notification but my controller doesn't connect, what's wrong?***
 Your controller has successfully paired with the console but is being disconnected shortly after, before it can start sending inputs. This can happen for a variety of reasons, the most common being:
-- Your controller is not officially supported by Mission Control and hasn't been assigned an input handler. Double-check the [Supported Controllers](#supported-controllers) list for your controller. Please open a controller request [issue](https://github.com/ndeadly/MissionControl/issues/new/choose) so that I can add support if it's not present.
+- Your controller is not officially supported by Mission Control and hasn't been assigned an input handler. Double-check the [Supported Controllers](#supported-controllers) list for your controller. Please open a controller request [issue](https://github.com/Dimasick-git/Mission-Control/issues/new/choose) so that I can add support if it's not present.
 - Your controller battery is low and needs to be replaced or recharged.
 - Your controller's virtual memory file or the directory tree containing it has been corrupted. Try deleting the controller's config entry (`/config/MissionControl/controllers/<xxxxxxxxxxxx>/`, where `<xxxxxxxxxxxx>` is the 12-character hex representation of your controllers Bluetooth MAC address) and letting Mission Control create a new one. It may be necessary to delete the entire `controllers` directory in some cases. Note: you will lose any stored controller specific data such as user analog stick or motion calibrations when deleting these files. As this is the most destructive measure, you should attempt it last, after exhausting the suggestions above.
 
@@ -332,18 +295,17 @@ Install `libjpeg-turbo` (a dependency of `libstratosphere`) if it isn't already 
 pacman -S switch-libjpeg-turbo
 ```
 
-Next, clone the repository to your local machine and switch to the newly cloned directory.
-```
-git clone --recurse-submodules https://github.com/ndeadly/MissionControl.git
-cd MissionControl
+Clone this fork with its pinned submodules, then build and install the pinned libnx before packaging. The commands below match the repository build workflow; the output ZIP is written to `dist/`.
+```sh
+git clone --recurse-submodules https://github.com/Dimasick-git/Mission-Control.git
+cd Mission-Control
+make -C lib/libnx -j"$(nproc)"
+make -C lib/libnx install
+make dist -j"$(nproc)"
+python3 scripts/verify-package.py dist/MissionControl-0.16.2.zip
 ```
 
-Finally, run the make command. This will build `libstratosphere` before building the `mc.mitm` sysmodule and packaging it up in a .zip archive along with the rest of the supporting files ready for installation. The resulting package can be installed as described in the installation section above.
-```
-make dist
-```
-
-> Note: build times (for `libstratosphere` in particular) can be quite long, especially on older machines. You may wish to build the project using multiple CPU cores via the `-j` flag to speed things up, eg. `make dist -j$(nproc)`
+The verifier checks the archive against the local build, including the sysmodule, title ID, MITM services, configuration, patches and version. Building requires devkitPro/devkitA64 and `switch-libjpeg-turbo`; allow time for the submodules and sysmodule to compile.
 
 ### Credits
 
@@ -357,22 +319,15 @@ make dist
 * __DatenThielt__ for helping debug the bluetooth service remotely with his Xbox Elite Series 2 controller in order for me to develop patches to enable it to be successfully paired with the console.
 * Everyone else over at the __ReSwitched__ discord server who helped answering technical questions.
 
-### Support
-
-If you like this project, please consider supporting me to continue its development :)
-
-
-<a href="https://ko-fi.com/J3J01BZZ6"><img border="0" alt="ko-fi" src="https://www.ko-fi.com/img/githubbutton_sm.svg" align="left"></a>
-
 <!--RYAZHENKA-ECOSYSTEM-->
 
-## 🥛 Экосистема Ryazhenka
+## Экосистема Ryazhenka
 
 [![Ryazhenka CFW](https://img.shields.io/badge/Ryazhenka-CFW-c55a2b?style=for-the-badge&logo=nintendoswitch&logoColor=white)](https://github.com/Dimasick-git/Ryzhenka)
 [![экосистема все проекты](https://img.shields.io/badge/%D1%8D%D0%BA%D0%BE%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0-%D0%B2%D1%81%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D1%8B-3e6b48?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Dimasick-git/Ryzhenka#-экосистема)
 [![Telegram сообщество](https://img.shields.io/badge/Telegram-%D1%81%D0%BE%D0%BE%D0%B1%D1%89%D0%B5%D1%81%D1%82%D0%B2%D0%BE-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/Ryazhenkacfw)
 
-**Mission Control** — часть **Ryazhenka CFW**, раздел «🛠️ Системные модули».
+**Mission Control** — часть **Ryazhenka CFW**, раздел «Системные модули».
 
 - **Используется в:** [Ryazhenka](https://github.com/Dimasick-git/Ryzhenka).
 - Карта связей и все проекты — в [хабе Ryzhenka](https://github.com/Dimasick-git/Ryzhenka#-экосистема).
