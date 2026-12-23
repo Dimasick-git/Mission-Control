@@ -35,6 +35,11 @@ namespace ams::mitm {
 
         os::Event g_init_event(os::EventClearMode_ManualClear);
 
+        constexpr s32 InitThreadPriority = -7;
+        constexpr size_t InitThreadStackSize = 0x1000;
+        alignas(os::ThreadStackAlignment) constinit u8 g_init_thread_stack[InitThreadStackSize];
+        constinit os::ThreadType g_init_thread;
+
         Result OverrideHostAddress(const ams::bluetooth::Address *host_address) {
             if (hos::GetVersion() < hos::Version_12_0_0) {
                 R_TRY(btdrvLegacySetAdapterProperty(BtdrvBluetoothPropertyType_Address, host_address, sizeof(ams::bluetooth::Address)));
@@ -101,24 +106,17 @@ namespace ams::mitm {
     }
 
     void LaunchModules() {
-        constexpr s32 ThreadPriority = -7;
-        constexpr size_t ThreadStackSize = 0x1000;
-        os::ThreadType init_thread;
-
-        // Allocate temporary thread stack on heap
-        struct alignas(os::ThreadStackAlignment) ThreadStack { u8 stack[ThreadStackSize]; };
-        auto thread_stack = std::make_unique<ThreadStack>();
-
-        // Create and start background initialisation thread
-        R_ABORT_UNLESS(os::CreateThread(&init_thread,
+        // Create and start background initialisation thread. It waits for the system to enable bluetooth, which may not
+        // happen while bluetooth is switched off, so the caller must not wait for it.
+        R_ABORT_UNLESS(os::CreateThread(&g_init_thread,
             InitializeThreadFunc,
             nullptr,
-            thread_stack.get(),
-            ThreadStackSize,
-            ThreadPriority
+            g_init_thread_stack,
+            InitThreadStackSize,
+            InitThreadPriority
         ));
-        os::SetThreadNamePointer(&init_thread, "mc::InitThread");
-        os::StartThread(&init_thread);
+        os::SetThreadNamePointer(&g_init_thread, "mc::InitThread");
+        os::StartThread(&g_init_thread);
 
         // Launch IPC servers
         ams::mitm::bluetooth::Launch();
@@ -127,10 +125,6 @@ namespace ams::mitm {
 
         // Launch additional modules
         ams::usb::Launch();
-
-        // Wait for initialisation thread to terminate
-        os::WaitThread(&init_thread);
-        os::DestroyThread(&init_thread);
     }
 
     void WaitModules() {

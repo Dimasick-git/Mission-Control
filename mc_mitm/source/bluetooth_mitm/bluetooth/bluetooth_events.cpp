@@ -18,6 +18,7 @@
 #include "bluetooth_core.hpp"
 #include "bluetooth_hid.hpp"
 #include "bluetooth_ble.hpp"
+#include "../../mcmitm_trace.hpp"
 
 namespace ams::bluetooth::events {
 
@@ -52,6 +53,9 @@ namespace ams::bluetooth::events {
                 os::SetMultiWaitHolderUserData(&g_holder_bt_ble, BtdrvEventType_BluetoothBle);
                 os::LinkMultiWaitHolder(&g_manager, &g_holder_bt_ble);
             }
+
+            // Until btm has initialised all three interfaces no event is forwarded to it
+            ams::mitm::trace::Print("forwarding bluetooth events");
 
             for (;;) {
                 auto signalled_holder = os::WaitAny(&g_manager);

@@ -14,6 +14,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 #include "bluetooth_core.hpp"
+#include "bluetooth_event_forward.hpp"
 #include "../btdrv_ext.h"
 #include "../btdrv_mitm_flags.hpp"
 #include "../../controllers/controller_management.hpp"
@@ -214,11 +215,14 @@ namespace ams::bluetooth::core {
             } else if ((hos::GetVersion() >= hos::Version_12_0_0) && (g_current_event_type == BtdrvEventType_PairingPinCodeRequest)) {
                 HandlePinCodeRequestEventV12(&g_event_info);
             } else {
-                const auto start = os::GetSystemTick();
-                g_system_event_fwd.Signal();
-                g_data_read_event.Wait();
-                const s64 waited = (os::GetSystemTick() - start).ToTimeSpan().GetMilliSeconds();
-                ams::mitm::trace::Print("core event %d read after %lld ms", static_cast<int>(g_current_event_type), static_cast<long long>(waited));
+                const s64 waited = ForwardEvent("core", g_current_event_type, g_system_event_fwd, g_data_read_event);
+                if ((hos::GetVersion() >= hos::Version_12_0_0) && (g_current_event_type == BtdrvEventType_PendingConnections)) {
+                    // btm asks for this on the way to sleep and again right after waking
+                    ams::mitm::trace::Print("core event %d read after %lld ms, status %u, %u pending", static_cast<int>(g_current_event_type), static_cast<long long>(waited),
+                                            g_event_info.pending_connections.status, g_event_info.pending_connections.count);
+                } else {
+                    ams::mitm::trace::Print("core event %d read after %lld ms", static_cast<int>(g_current_event_type), static_cast<long long>(waited));
+                }
             }
         }
 

@@ -14,6 +14,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 #include "bluetooth_ble.hpp"
+#include "bluetooth_event_forward.hpp"
 #include "../btdrv_mitm_flags.hpp"
 
 namespace ams::bluetooth::ble {
@@ -82,8 +83,10 @@ namespace ams::bluetooth::ble {
         }
 
         if (!g_redirect_ble_events) {
-            g_system_event_fwd.Signal();
-            g_data_read_event.Wait();
+            const s64 waited = ForwardEvent("ble", g_current_event_type, g_system_event_fwd, g_data_read_event);
+            if (waited > 200 || ams::mitm::trace::IsInPowerTransition()) {
+                ams::mitm::trace::Print("ble event %d read after %lld ms", static_cast<int>(g_current_event_type), static_cast<long long>(waited));
+            }
         }
 
         if (g_system_event_user_fwd.GetBase()->state) {

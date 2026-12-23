@@ -19,6 +19,7 @@
 #include "mcmitm_config.hpp"
 #include "mcmitm_process_monitor.hpp"
 #include "mcmitm_trace.hpp"
+#include "mcmitm_version.hpp"
 
 namespace ams {
 
@@ -89,7 +90,8 @@ namespace ams {
 
     void Main() {
         mitm::trace::Initialize();
-        mitm::trace::Print("mc.mitm start");
+        const u32 hos_version = static_cast<u32>(hos::GetVersion());
+        mitm::trace::Print("mc.mitm start %s, HOS %u.%u.%u", mc::mc_build_name, hos_version >> 24, (hos_version >> 16) & 0xFF, (hos_version >> 8) & 0xFF);
 
         // Launch mitm and other modules
         mitm::LaunchModules();
@@ -128,12 +130,7 @@ namespace ams {
                 case 0:
                     pm_module.GetEventPointer()->Clear();
                     if (R_SUCCEEDED(pm_module.GetRequest(&pm_state, &pm_flags))) {
-                        mitm::trace::Print("psc state %d", static_cast<int>(pm_state));
-                        if (pm_state == psc::PmState_SleepReady || pm_state == psc::PmState_ShutdownReady) {
-                            mitm::trace::SetSuspended(true);
-                        } else if (pm_state == psc::PmState_FullAwake || pm_state == psc::PmState_MinimumAwake) {
-                            mitm::trace::SetSuspended(false);
-                        }
+                        mitm::trace::OnPowerState(pm_state);
                         switch (pm_state) {
                             case psc::PmState_ShutdownReady:
                                 shutdown = true;

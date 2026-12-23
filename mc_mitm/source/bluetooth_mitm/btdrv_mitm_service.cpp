@@ -94,6 +94,7 @@ namespace ams::mitm::bluetooth {
     }
 
     Result BtdrvMitmService::InitializeHid(sf::OutCopyHandle out_handle, u16 version) {
+        ams::mitm::trace::Print("InitializeHid from %016lx", m_client_info.program_id.value);
         if (!ams::bluetooth::hid::IsInitialized()) {
             // Forward to the real function to obtain the system event handle
             os::NativeHandle handle = os::InvalidNativeHandle;
@@ -172,6 +173,7 @@ namespace ams::mitm::bluetooth {
     }
 
     Result BtdrvMitmService::InitializeBle(sf::OutCopyHandle out_handle) {
+        ams::mitm::trace::Print("InitializeBle from %016lx", m_client_info.program_id.value);
         if (!ams::bluetooth::ble::IsInitialized()) {
             // Forward to the real function to obtain the system event handle
             os::NativeHandle handle = os::InvalidNativeHandle;

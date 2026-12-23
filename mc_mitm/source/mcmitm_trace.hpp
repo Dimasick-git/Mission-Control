@@ -16,14 +16,20 @@
 #pragma once
 #include <stratosphere.hpp>
 
-// Sleep diagnostics: power state requests, bluetooth interface calls and events that wait on their reader.
-// Lines go to a ring in memory; a trace thread flushes them to sdmc:/config/MissionControl/sleep_trace.log once a
-// second (not while suspended), so no caller touches the SD card.
+// Sleep diagnostics: power state requests, what woke the console, radio switches, bluetooth interface calls and events
+// that wait on their reader. Lines go to a ring in memory; a trace thread flushes them to
+// sdmc:/config/MissionControl/sleep_trace.log once a second (not while suspended), so no caller touches the SD card.
 namespace ams::mitm::trace {
 
     void Print(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
     void Initialize();
-    void SetSuspended(bool suspended);
     void Flush();
+
+    // Call on every psc request, before acknowledging it: when the console goes to sleep it stops the trace thread and
+    // waits for a write already on its way to the card.
+    void OnPowerState(psc::PmState state);
+
+    // From the first step towards sleep until the console is fully awake again.
+    bool IsInPowerTransition();
 
 }

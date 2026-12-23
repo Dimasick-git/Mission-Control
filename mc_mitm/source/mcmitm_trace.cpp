@@ -14,6 +14,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 #include "mcmitm_trace.hpp"
+#include <switch.h>
 #include <atomic>
 #include <cstdarg>
 #include <cstdio>
@@ -35,6 +36,11 @@ namespace ams::mitm::trace {
         // Only the trace thread flushes.
         constinit char g_flush_buffer[LineCount * (LineSize + 1) + 64];
         constinit std::atomic<bool> g_suspended = false;
+        // Held by the trace thread while it uses other services (fs, set:sys).
+        constinit os::SdkMutex g_service_lock;
+
+        constinit std::atomic<psc::PmState> g_power_state = psc::PmState_FullAwake;
+        constinit os::Tick g_sleep_tick;
 
         constexpr size_t ThreadStackSize = 0x4000;
         alignas(os::ThreadStackAlignment) constinit u8 g_thread_stack[ThreadStackSize];
@@ -60,8 +66,89 @@ namespace ams::mitm::trace {
         ++g_count;
     }
 
-    void SetSuspended(bool suspended) {
-        g_suspended = suspended;
+    namespace {
+
+        // Wake events HOS arms before sleep; the number is the bit in WAKE (0-31) and WAKE2 (32-63).
+        constexpr struct {
+            u8 bit;
+            const char *name;
+        } WakeEvents[] = {
+            { 0x04, "ExtconDetS" }, { 0x06, "Uart2Cts" }, { 0x07, "Uart3Cts" },  { 0x08, "WifiWakeAp" },
+            { 0x0A, "ExtconDetU" }, { 0x0E, "CradleIrq" }, { 0x10, "RtcIrq" },   { 0x1B, "ButtonSlideSw" },
+            { 0x22, "Bq24190Irq" }, { 0x23, "SdCd" },      { 0x30, "CamI2cSda" }, { 0x33, "PwrIntN" },
+            { 0x34, "BtWakeAp" },
+        };
+
+        u32 ReadPmc(u32 offset) {
+            constexpr u64 ApbdevPmc = 0x7000E400;
+            u32 value = 0;
+            static_cast<void>(svcReadWriteRegister(&value, ApbdevPmc + offset, 0, 0));
+            return value;
+        }
+
+        void PrintWakeReason() {
+            // Read everything before formatting: the status may be cleared as the rest of the system resumes.
+            const u32 wake  = ReadPmc(0x014);
+            const u32 wake2 = ReadPmc(0x168);
+            const u32 mask  = ReadPmc(0x00C);
+            const u32 mask2 = ReadPmc(0x160);
+            const s64 slept = (os::GetSystemTick() - g_sleep_tick).ToTimeSpan().GetMilliSeconds();
+
+            const u64 active = ((static_cast<u64>(wake2) << 32) | wake) & ((static_cast<u64>(mask2) << 32) | mask);
+            char names[64] = {};
+            size_t len = 0;
+            for (const auto &event : WakeEvents) {
+                if ((active & (UINT64_C(1) << event.bit)) && len < sizeof(names)) {
+                    len += std::snprintf(names + len, sizeof(names) - len, " %s", event.name);
+                }
+            }
+            Print("woke after %lld ms, WAKE %08x/%08x WAKE2 %08x/%08x:%s", static_cast<long long>(slept), wake, mask, wake2, mask2,
+                  active ? (len ? names : " unnamed event") : " no wake bits");
+        }
+
+        void Suspend() {
+            g_suspended = true;
+
+            // The trace thread may be in the middle of a write. It checks the flag under this lock, so once we have had
+            // the lock it stays away from the card until the console is awake.
+            for (int i = 0; i < 100; ++i) {
+                if (g_service_lock.TryLock()) {
+                    g_service_lock.Unlock();
+                    return;
+                }
+                os::SleepThread(TimeSpan::FromMilliSeconds(10));
+            }
+            Print("trace thread still busy after 1 s");
+        }
+
+    }
+
+    void OnPowerState(psc::PmState state) {
+        if (state == psc::PmState_EssentialServicesAwake) {
+            PrintWakeReason();
+        }
+        Print("psc state %d", static_cast<int>(state));
+        g_power_state = state;
+
+        switch (state) {
+            case psc::PmState_FullAwake:
+            case psc::PmState_MinimumAwake:
+                g_suspended = false;
+                break;
+            case psc::PmState_SleepReady:
+            case psc::PmState_ShutdownReady:
+                Suspend();
+                break;
+            case psc::PmState_EssentialServicesSleepReady:
+                g_sleep_tick = os::GetSystemTick();
+                break;
+            default:
+                break;
+        }
+    }
+
+    bool IsInPowerTransition() {
+        return g_power_state != psc::PmState_FullAwake;
     }
 
     void Flush() {
@@ -107,11 +194,35 @@ namespace ams::mitm::trace {
 
     namespace {
 
+        // Airplane mode switches both radios off, but each can be switched on again: note what the console is set to.
+        void TraceRadioFlags() {
+            if (R_FAILED(setsysInitialize())) {
+                return;
+            }
+            ON_SCOPE_EXIT { setsysExit(); };
+
+            bool bluetooth = false, wifi = false;
+            if (R_FAILED(setsysGetBluetoothEnableFlag(&bluetooth)) || R_FAILED(setsysGetWirelessLanEnableFlag(&wifi))) {
+                return;
+            }
+
+            static constinit int s_last = -1;
+            const int now = (bluetooth ? 1 : 0) | (wifi ? 2 : 0);
+            if (now != s_last) {
+                s_last = now;
+                Print("settings: bluetooth %s, wifi %s", bluetooth ? "on" : "off", wifi ? "on" : "off");
+            }
+        }
+
         void TraceThreadFunc(void *) {
-            for (;;) {
+            for (u32 seconds = 0; ; ++seconds) {
                 os::SleepThread(TimeSpan::FromSeconds(1));
+                std::scoped_lock lk(g_service_lock);
                 // While the console goes to sleep the SD card may already be suspending: keep lines for after wake.
                 if (!g_suspended) {
+                    if (seconds % 5 == 0 && !IsInPowerTransition()) {
+                        TraceRadioFlags();
+                    }
                     Flush();
                 }
             }
