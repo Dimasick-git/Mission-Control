@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.16.4
+
+- Sleep trace: at every wake, what woke the console (PMC wake status, read only) and how long it slept; also the
+  Bluetooth and Wi-Fi switches, the module build and the HOS version, and events btm or hid leave unread for 500 ms.
+- The module joins psc at start. It used to wait, with no limit, for the system to enable Bluetooth first.
+- A sleep request is acknowledged only after a trace write in progress has finished (1 s at most).
+- A read nobody waited for no longer ends the wait for the next Bluetooth event, which could then be overwritten unread.
+- Known issue: a tester's console does not stay asleep in airplane mode with Wi-Fi on and Bluetooth off. The cause is
+  not known; a Switch Lite with HOS 23.0.1 sleeps normally in that mode with both 0.16.3 and this code.
+
 ## 0.16.2
 
 - Fixed the console waking up 1–2 s after entering sleep in airplane mode (PMC wake source BtWakeAp, bit 20 of
